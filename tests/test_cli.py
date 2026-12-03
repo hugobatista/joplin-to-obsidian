@@ -2,6 +2,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
+from joplin_to_obsidian import __version__
 from joplin_to_obsidian.cli import app
 
 runner = CliRunner()
@@ -94,7 +95,7 @@ class TestCli:
     def test_version(self) -> None:
         result = runner.invoke(app, ["--version"])
         assert result.exit_code == 0
-        assert "joplin-to-obsidian v0.2.0" in result.stdout
+        assert f"joplin-to-obsidian v{__version__}" in result.stdout
 
     def test_help_output(self) -> None:
         result = runner.invoke(app, ["--help"])
