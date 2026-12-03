@@ -2,23 +2,23 @@ import os
 import sys
 from pathlib import Path
 
-import click
+import typer
 
 
 def red(text: str) -> str:
-    return click.style(text, fg="red")
+    return typer.style(text, fg="red")
 
 
 def green(text: str) -> str:
-    return click.style(text, fg="green")
+    return typer.style(text, fg="green")
 
 
 def yellow(text: str) -> str:
-    return click.style(text, fg="yellow")
+    return typer.style(text, fg="yellow")
 
 
 def blue(text: str) -> str:
-    return click.style(text, fg="blue")
+    return typer.style(text, fg="blue")
 
 
 def print_status(message: str) -> None:
@@ -43,12 +43,12 @@ def print_error(message: str) -> None:
         except OSError:
             terminal_width = 80
         print("\r" + " " * terminal_width)
-    click.echo(f"\r{red(message)}")
+    typer.secho(f"\r{red(message)}")
     sys.stdout.flush()
 
 
 def print_step(step_number: int, message: str) -> None:
-    click.echo(f"\n{blue(f'Step {step_number}: {message}')}")
+    typer.secho(f"\n{blue(f'Step {step_number}: {message}')}")
     print("=" * 50)
 
 
