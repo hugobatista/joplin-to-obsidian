@@ -55,11 +55,11 @@ jobs:
         ls -R dist/
 
     - name: Archive all artifacts in dist/
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: dist-v${{ steps.get_version.outputs.version }}
         path: dist/
         if-no-files-found: error
 
     - name: Publish to PyPi
-      uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
