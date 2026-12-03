@@ -16,7 +16,7 @@
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
-      "before 4am on monday"
+      "every weekend"
     ]
   },
   "packageRules": [
