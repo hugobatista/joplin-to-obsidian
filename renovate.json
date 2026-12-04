@@ -2,7 +2,7 @@
   "extends": [
     "config:recommended"
   ],
-  "minimumReleaseAge": "30 days",
+  "minimumReleaseAge": "5 days",
   "dependencyDashboard": true,
   "pinDigests": true,
   "osvVulnerabilityAlerts": true,
