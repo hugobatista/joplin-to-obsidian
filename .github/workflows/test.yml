@@ -18,10 +18,15 @@ run-name: ${{ github.ref_name }} -> test ( ${{ github.run_attempt }} )
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Echo current date and time
@@ -49,6 +54,7 @@ jobs:
   package-smoke-test:
     name: package smoke test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
 

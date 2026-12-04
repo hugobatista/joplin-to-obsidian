@@ -10,6 +10,7 @@ jobs:
   create_draft_release:
     name: create_draft_release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       id-token: write
       contents: write
