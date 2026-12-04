@@ -78,7 +78,7 @@
         "minor",
         "patch"
       ],
-      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "minimumReleaseAge": null,
       "dependencyDashboardApproval": true,
       "groupName": "uv"
     },
