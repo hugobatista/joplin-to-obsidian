@@ -5,6 +5,10 @@ on:
     branches: [master, main]
     paths:
       - '**.py'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/**'
+
   pull_request:
     branches: [master, main]
   workflow_dispatch:
