@@ -24,7 +24,7 @@ packages = ["src/joplin_to_obsidian"]
 
 [tool.uv]
 required-version = ">=0.13.7"
-exclude-newer = "30 days"
+exclude-newer = "5 days"
 
 [[tool.uv.index]]
 name = "pypi"
