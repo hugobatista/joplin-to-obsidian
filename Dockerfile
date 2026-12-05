@@ -2,6 +2,7 @@
 FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 AS uv-dist
 
 # Stage 1: Export locked dependencies and build wheel
+# Python runtime: keep in sync with .python-version; Renovate updates both.
 FROM python:3.13.12-slim@sha256:f1927c75e81efd1e091dbd64b6c0ecaa5630b38635a3d1c04034ac636e1f94c8 AS builder
 
 WORKDIR /tmp

@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Hugo Batista <code at hugobatista.com>" }
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 
 dependencies = [
     "typer>=0.15.0",
@@ -82,7 +82,7 @@ exclude_lines = [
 ]
 
 [tool.mypy]
-python_version = "3.11"
+# python_version is omitted: mypy uses the interpreter selected by .python-version.
 strict = true
 incremental = false
 check_untyped_defs = true
@@ -91,7 +91,7 @@ exclude = ["tests/"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+# target-version is omitted: Ruff infers it from requires-python.
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]

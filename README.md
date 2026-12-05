@@ -150,7 +150,7 @@ your-export-folder/
 
 ## Technical Details
 
-- **Language**: Python 3.11+
+- **Language**: Python 3.13+ (runtime pinned in `.python-version`)
 - **Dependencies**: Typer (for CLI), otherwise standard library
 - **File Encoding**: UTF-8
 

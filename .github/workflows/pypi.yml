@@ -38,8 +38,8 @@ jobs:
     - name: Get version
       id: get_version
       run: |
-        export version=$(grep "^version = " pyproject.toml | head -1 | sed 's/version = "\([^"]*\)".*/\1/')
-        echo "version=$version" >> $GITHUB_OUTPUT
+        version="$(grep '^version = ' pyproject.toml | head -1 | sed 's/version = "\([^"]*\)".*/\1/')"
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
 
     #validates that the version is a valid semver
     - name: Validate version
