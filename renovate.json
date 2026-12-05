@@ -30,7 +30,9 @@
     "enabled": true,
     "schedule": [
       "at any time"
-    ]
+    ],
+    "prCreation": "immediate",
+    "automerge": true
   },
   "packageRules": [
     {
@@ -107,6 +109,57 @@
       "enabled": false
     },
     {
+      "matchDepTypes": [
+        "devDependencies",
+        "dependency-groups"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "dev dependencies",
+      "minimumReleaseAge": "10 days",
+      "internalChecksFilter": "flexible",
+      "prCreation": "immediate",
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest"
+      ],
+      "groupName": "GitHub Actions",
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "Docker images",
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "matchUpdateTypes": [
+        "pin",
+        "pinDigest"
+      ],
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
       "matchCategories": [
         "security"
       ],
@@ -119,5 +172,7 @@
       "dependencyDashboardApproval": false,
       "minimumReleaseAge": null
     }
-  ]
+  ],
+  "platformAutomerge": true,
+  "automergeStrategy": "merge-commit"
 }
