@@ -1,0 +1,120 @@
+name: ci
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - '**.py'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.python-version'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+run-name: ${{ github.ref_name }} -> ci ( ${{ github.run_attempt }} )
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Resolve Python floor
+        run: |
+          floor=$(python - <<'PY'
+          import re
+          import tomllib
+
+          with open("pyproject.toml", "rb") as f:
+              spec = tomllib.load(f)["project"]["requires-python"]
+          match = re.search(r">=\s*(\d+\.\d+)", spec)
+          if not match:
+              raise SystemExit("requires-python must contain >=X.Y")
+          print(match.group(1))
+          PY
+          )
+          echo "PYTHON_FLOOR=$floor" >> "$GITHUB_ENV"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: pyproject.toml
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen --no-dev --group lint --no-install-project --python "$PYTHON_FLOOR"
+
+      - name: Lint check
+        run: uv run --no-sync --python "$PYTHON_FLOOR" ruff check .
+
+      - name: Format check
+        run: uv run --no-sync --python "$PYTHON_FLOOR" ruff format --check .
+
+      - name: Type check
+        run: uv run --no-sync --python "$PYTHON_FLOOR" mypy
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Resolve Python versions
+        run: |
+          floor=$(python - <<'PY'
+          import re
+          import tomllib
+
+          with open("pyproject.toml", "rb") as f:
+              spec = tomllib.load(f)["project"]["requires-python"]
+          match = re.search(r">=\s*(\d+\.\d+)", spec)
+          if not match:
+              raise SystemExit("requires-python must contain >=X.Y")
+          print(match.group(1))
+          PY
+          )
+          runtime=$(cat .python-version 2>/dev/null || echo "$floor")
+          echo "PYTHON_FLOOR=$floor" >> "$GITHUB_ENV"
+          echo "PYTHON_RUNTIME=$runtime" >> "$GITHUB_ENV"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: pyproject.toml
+          enable-cache: true
+
+      - name: Sync dependencies (floor)
+        run: uv sync --frozen --no-dev --group test --python "$PYTHON_FLOOR"
+
+      - name: Run tests (floor)
+        run: uv run --no-sync --python "$PYTHON_FLOOR" pytest
+
+      - name: Sync dependencies (runtime)
+        if: env.PYTHON_RUNTIME != env.PYTHON_FLOOR
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+        run: uv sync --frozen --no-dev --group test --python "$PYTHON_RUNTIME"
+
+      - name: Run tests (runtime)
+        if: env.PYTHON_RUNTIME != env.PYTHON_FLOOR
+        run: uv run --no-sync --python "$PYTHON_RUNTIME" pytest
