@@ -150,7 +150,7 @@ your-export-folder/
 
 ## Technical Details
 
-- **Language**: Python 3.12+ (runtime pinned in `.python-version`)
+- **Language**: Python (see `pyproject.toml` for the supported floor; runtime pinned in `.python-version`)
 - **Dependencies**: Typer (for CLI), otherwise standard library
 - **File Encoding**: UTF-8
 
