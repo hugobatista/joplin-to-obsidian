@@ -34,21 +34,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Resolve Python floor
-        run: |
-          floor=$(python - <<'PY'
-          import re
-          import tomllib
-
-          with open("pyproject.toml", "rb") as f:
-              spec = tomllib.load(f)["project"]["requires-python"]
-          match = re.search(r">=\s*(\d+\.\d+)", spec)
-          if not match:
-              raise SystemExit("requires-python must contain >=X.Y")
-          print(match.group(1))
-          PY
-          )
-          echo "PYTHON_FLOOR=$floor" >> "$GITHUB_ENV"
+      - name: Resolve Python versions
+        id: python
+        uses: hugobatista/github-actions/resolve-python@8671e59603ac685ea502f62c1860c27aab449e6d # v0.1.0
+        with:
+          pyproject-path: pyproject.toml
+          python-version-file: .python-version
 
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -80,22 +71,11 @@ jobs:
           fetch-depth: 1
 
       - name: Resolve Python versions
-        run: |
-          floor=$(python - <<'PY'
-          import re
-          import tomllib
-
-          with open("pyproject.toml", "rb") as f:
-              spec = tomllib.load(f)["project"]["requires-python"]
-          match = re.search(r">=\s*(\d+\.\d+)", spec)
-          if not match:
-              raise SystemExit("requires-python must contain >=X.Y")
-          print(match.group(1))
-          PY
-          )
-          runtime=$(cat .python-version 2>/dev/null || echo "$floor")
-          echo "PYTHON_FLOOR=$floor" >> "$GITHUB_ENV"
-          echo "PYTHON_RUNTIME=$runtime" >> "$GITHUB_ENV"
+        id: python
+        uses: hugobatista/github-actions/resolve-python@8671e59603ac685ea502f62c1860c27aab449e6d # v0.1.0
+        with:
+          pyproject-path: pyproject.toml
+          python-version-file: .python-version
 
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
