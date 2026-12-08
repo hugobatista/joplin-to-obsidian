@@ -1,8 +1,7 @@
 # Joplin to Obsidian Migration Tool 🔄
 
 [![GitHub Tag](https://img.shields.io/github/v/tag/hugobatista/joplin-to-obsidian?logo=github&label=latest)](https://go.hugobatista.com/gh/joplin-to-obsidian/releases)
-[![Lint](https://img.shields.io/github/actions/workflow/status/hugobatista/joplin-to-obsidian/lint.yml?label=Lint)](https://go.hugobatista.com/gh/joplin-to-obsidian/actions/workflows/lint.yml)
-[![Test](https://img.shields.io/github/actions/workflow/status/hugobatista/joplin-to-obsidian/test.yml?label=Test)](https://go.hugobatista.com/gh/joplin-to-obsidian/actions/workflows/test.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/hugobatista/joplin-to-obsidian/ci.yml?label=CI)](https://go.hugobatista.com/gh/joplin-to-obsidian/actions/workflows/ci.yml)
 [![PyPI - Version](https://img.shields.io/pypi/v/joplin-to-obsidian.svg)](https://pypi.org/project/joplin-to-obsidian)
 [![GHCR Tag](https://img.shields.io/github/v/tag/hugobatista/joplin-to-obsidian?logo=docker&logoColor=white&label=GHCR)](https://go.hugobatista.com/gh/joplin-to-obsidian/packages)
 [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](https://docs.renovatebot.com)
