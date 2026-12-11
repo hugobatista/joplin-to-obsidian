@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       id-token: write
-      contents: write
+      contents: read
     steps:
 
     - name: Echo current date and time
@@ -28,6 +28,7 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 1
+        persist-credentials: false
 
     - name: Install uv
       uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -39,14 +40,20 @@ jobs:
       id: get_version
       run: |
         version="$(grep '^version = ' pyproject.toml | head -1 | sed 's/version = "\([^"]*\)".*/\1/')"
-        echo "version=${version}" >> "$GITHUB_OUTPUT"
+        if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "Invalid version: $version" >&2
+          exit 1
+        fi
+        printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
     #validates that the version is a valid semver
     - name: Validate version
       id: validate_version
+      env:
+        VERSION: ${{ steps.get_version.outputs.version }}
       run: |
-        if [[ ! ${{ steps.get_version.outputs.version }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-          echo "Invalid version: ${{ steps.get_version.outputs.version }}"
+        if [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "Invalid version: $VERSION"
           exit 1
         fi
 

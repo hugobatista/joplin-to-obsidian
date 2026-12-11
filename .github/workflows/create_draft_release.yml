@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      id-token: write
       contents: write
     steps:
 
@@ -30,24 +29,33 @@ jobs:
       id: get_version
       run: |
         version="$(grep '^version = ' pyproject.toml | head -1 | sed 's/version = "\([^"]*\)".*/\1/')"
-        echo "version=${version}" >> "$GITHUB_OUTPUT"
+        if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "Invalid version: $version" >&2
+          exit 1
+        fi
+        printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
     #validates that the version is a valid semver
     - name: Validate version
       id: validate_version
+      env:
+        VERSION: ${{ steps.get_version.outputs.version }}
       run: |
-        if [[ ! ${{ steps.get_version.outputs.version }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-          echo "Invalid version: ${{ steps.get_version.outputs.version }}"
+        if [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "Invalid version: $VERSION"
           exit 1
         fi
 
     - name: Create release branch
+      env:
+        VERSION: ${{ steps.get_version.outputs.version }}
       run: |
-        git checkout -b "release/v${{ steps.get_version.outputs.version }}"
-        git push origin "release/v${{ steps.get_version.outputs.version }}"
+        git checkout -b "release/v$VERSION"
+        git push origin "release/v$VERSION"
 
     - name: Create DRAFT release through github cli and upload assets
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERSION: ${{ steps.get_version.outputs.version }}
       run: |
-        gh release create v${{ steps.get_version.outputs.version }} --title v${{ steps.get_version.outputs.version }} --generate-notes --draft
+        gh release create "v$VERSION" --title "v$VERSION" --generate-notes --draft
