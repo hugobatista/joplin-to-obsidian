@@ -91,6 +91,8 @@ def move_resources(root_dir: Path, dry_run: bool = False) -> None:
                 elif not src.exists() and resource_encoded not in resources_to_copy:
                     print_error(f"Resource not found: {src}")
 
+            all_matches.sort(key=lambda m: m[0].start())
+
             if resources_to_copy:
                 if not dry_run:
                     local_resources_dir.mkdir(parents=True, exist_ok=True)
