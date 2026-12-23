@@ -117,3 +117,92 @@ class TestMoveResources:
 
         monkeypatch.setattr(os_module, "unlink", broken_unlink)
         move_resources(nested_vault)
+
+    def test_html_before_markdown_preserves_content(self, vault: Path) -> None:
+        md = vault / "note.md"
+        md.write_text(
+            'START <img src="../_resources/image.png" /> '
+            "MIDDLE ![](../_resources/doc.pdf) END"
+        )
+        move_resources(vault)
+        assert md.read_text() == (
+            'START <img src="./_resources/image.png" /> '
+            "MIDDLE ![](./_resources/doc.pdf) END"
+        )
+
+    def test_markdown_html_markdown_order(self, vault: Path) -> None:
+        md = vault / "note.md"
+        md.write_text(
+            "![](../_resources/image.png) M "
+            '<img src="../_resources/doc.pdf" /> '
+            "M2 ![](../_resources/image.png) E"
+        )
+        move_resources(vault)
+        assert md.read_text() == (
+            "![](./_resources/image.png) M "
+            '<img src="./_resources/doc.pdf" /> '
+            "M2 ![](./_resources/image.png) E"
+        )
+
+    def test_multiple_html_before_shared_markdown_resource(self, vault: Path) -> None:
+        md = vault / "note.md"
+        md.write_text(
+            '<img src="../_resources/image.png" /> '
+            '<img src="../_resources/doc.pdf" /> '
+            "![](../_resources/image.png)"
+        )
+        move_resources(vault)
+        assert md.read_text() == (
+            '<img src="./_resources/image.png" /> '
+            '<img src="./_resources/doc.pdf" /> '
+            "![](./_resources/image.png)"
+        )
+
+    def test_nested_mixed_order_moves_resources(self, nested_vault: Path) -> None:
+        root_res = nested_vault / "_resources"
+        (root_res / "other.png").write_text("other")
+        sub_note = nested_vault / "subfolder" / "sub_note.md"
+        sub_note.write_text(
+            'START <img src="../_resources/img.png" /> '
+            "MIDDLE ![](../_resources/other.png) END"
+        )
+        move_resources(nested_vault)
+        assert sub_note.read_text() == (
+            'START <img src="./_resources/img.png" /> '
+            "MIDDLE ![](./_resources/other.png) END"
+        )
+        local_res = nested_vault / "subfolder" / "_resources"
+        assert not (root_res / "img.png").exists()
+        assert not (root_res / "other.png").exists()
+        assert (local_res / "img.png").exists()
+        assert (local_res / "other.png").exists()
+
+    def test_mixed_order_skips_missing_and_invalid_refs(self, vault: Path) -> None:
+        md = vault / "mixed_refs.md"
+        md.write_text(
+            '<img src="../_resources/missing.png" /> '
+            '<img src="../_resources/../outside.png" /> '
+            '<img src="../_resources/image.png" /> '
+            "![](../_resources/missing.pdf) "
+            "![](../_resources/../outside2.png) "
+            "![](../_resources/doc.pdf)"
+        )
+        move_resources(vault)
+        assert md.read_text() == (
+            '<img src="../_resources/missing.png" /> '
+            '<img src="../_resources/../outside.png" /> '
+            '<img src="./_resources/image.png" /> '
+            "![](../_resources/missing.pdf) "
+            "![](../_resources/../outside2.png) "
+            "![](./_resources/doc.pdf)"
+        )
+
+    def test_dry_run_mixed_order_no_changes(self, vault: Path) -> None:
+        md = vault / "note.md"
+        content = (
+            'START <img src="../_resources/image.png" /> '
+            "MIDDLE ![](../_resources/doc.pdf) END"
+        )
+        md.write_text(content)
+        move_resources(vault, dry_run=True)
+        assert md.read_text() == content
